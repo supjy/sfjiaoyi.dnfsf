@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片互动交换平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        h1 {
+            color: #2575fc;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .description {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .admin-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #2575fc;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1c64e0;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #ff3742;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #4cd964;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #3bc055;
+            transform: translateY(-2px);
+        }
+        
+        .upload-section {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+        }
+        
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .image-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .image-container {
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .image-card:hover .image-container img {
+            transform: scale(1.05);
+        }
+        
+        .image-info {
+            padding: 15px;
+        }
+        
+        .image-author {
+            font-weight: 600;
+            color: #2575fc;
+            margin-bottom: 5px;
+        }
+        
+        .image-date {
+            color: #888;
+            font-size: 0.85rem;
+        }
+        
+        .image-actions {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .interaction-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .interaction-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #666;
+            transition: color 0.3s;
+        }
+        
+        .interaction-btn:hover {
+            color: #2575fc;
+        }
+        
+        .interaction-btn.liked {
+            color: #ff4757;
+        }
+        
+        .comments-section {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+        
+        .comments-section.expanded {
+            display: block;
+        }
+        
+        .comment {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .comment-author {
+            font-weight: 600;
+            color: #2575fc;
+        }
+        
+        .comment-input {
+            display: flex;
+            margin-top: 10px;
+        }
+        
+        .comment-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .comment-input button {
+            padding: 10px 15px;
+            background: #2575fc;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        /* 全屏查看图片样式 */
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        
+        .fullscreen-image-container {
+            max-width: 90%;
+            max-height: 80vh;
+            margin-bottom: 20px;
+        }
+        
+        .fullscreen-image-container img {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .fullscreen-caption {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .close-fullscreen {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-fullscreen:hover {
+            color: #ff4757;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #2575fc;
+            text-align: center;
+        }
+        
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            background: #4cd964;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.error {
+            background: #ff4757;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .empty-state i {
+            font-size: 5rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state p {
+            color: #888;
+            font-size: 1.2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+            
+            .admin-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .fullscreen-image-container {
+                max-width: 95%;
+            }
+            
+            .close-fullscreen {
+                top: 10px;
+                right: 20px;
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>图片互动交换平台</h1>
+            <p class="description">上传您的图片，方便大家互动交换。您可以管理自己上传的图片，管理员拥有全部管理权限。</p>
+        </header>
+        
+        <div class="admin-bar">
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                <span id="current-user">游客</span>
+            </div>
+            <div class="admin-actions">
+                <button class="btn btn-primary" id="login-btn">管理员登录</button>
+                <button class="btn btn-danger" id="logout-btn" style="display: none;">退出管理员</button>
+            </div>
+        </div>
+        
+        <div class="upload-section">
+            <h2>上传新图片</h2>
+            <div class="form-group">
+                <label for="user-name">您的名字</label>
+                <input type="text" id="user-name" placeholder="请输入您的名字">
+            </div>
+            <div class="form-group">
+                <label for="image-upload">选择图片</label>
+                <input type="file" id="image-upload" accept="image/*">
+            </div>
+            <button class="btn btn-primary" id="upload-btn">上传图片</button>
+        </div>
+        
+        <div id="gallery-container">
+            <div class="gallery" id="image-gallery">
+                <!-- 图片将通过JavaScript动态添加 -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- 全屏查看图片模态框 -->
+    <div class="fullscreen-modal" id="fullscreen-modal">
+        <div class="close-fullscreen" id="close-fullscreen">
+            <i class="fas fa-times"></i>
+        </div>
+        <div class="fullscreen-caption" id="fullscreen-caption"></div>
+        <div class="fullscreen-image-container">
+            <img id="fullscreen-image" src="" alt="全屏查看图片">
+        </div>
+    </div>
+    
+    <!-- 删除确认模态框 -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <h2>确认删除</h2>
+            <p>您确定要删除这张图片吗？此操作不可撤销。</p>
+            <div class="modal-actions">
+                <button class="btn" id="cancel-delete">取消</button>
+                <button class="btn btn-danger" id="confirm-delete">确认删除</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 管理员登录模态框 -->
+    <div class="modal" id="admin-modal">
+        <div class="modal-content">
+            <h2>管理员登录</h2>
+            <div class="form-group">
+                <label for="admin-username">用户名</label>
+                <input type="text" id="admin-username" placeholder="管理员用户名">
+            </div>
+            <div class="form-group">
+                <label for="admin-password">密码</label>
+                <input type="password" id="admin-password" placeholder="管理员密码">
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="cancel-admin">取消</button>
+                <button class="btn btn-primary" id="confirm-admin">登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知 -->
+    <div class="notification" id="notification">
+        <span id="notification-text">操作成功</span>
+    </div>
+
+    <script>
+        // 模拟数据库 - 使用localStorage存储图片数据
+        let images = JSON.parse(localStorage.getItem('galleryImages')) || [];
+        let currentUser = '游客';
+        let isAdmin = false;
+        let currentDeleteId = null;
+
+        // DOM元素
+        const imageGallery = document.getElementById('image-gallery');
+        const userNameInput = document.getElementById('user-name');
+        const imageUploadInput = document.getElementById('image-upload');
+        const uploadButton = document.getElementById('upload-btn');
+        const currentUserSpan = document.getElementById('current-user');
+        const loginButton = document.getElementById('login-btn');
+        const logoutButton = document.getElementById('logout-btn');
+        const deleteModal = document.getElementById('delete-modal');
+        const adminModal = document.getElementById('admin-modal');
+        const notification = document.getElementById('notification');
+        const fullscreenModal = document.getElementById('fullscreen-modal');
+        const fullscreenImage = document.getElementById('fullscreen-image');
+        const fullscreenCaption = document.getElementById('fullscreen-caption');
+        const closeFullscreen = document.getElementById('close-fullscreen');
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGallery();
+            updateUserInterface();
+            
+            // 事件监听
+            uploadButton.addEventListener('click', handleImageUpload);
+            loginButton.addEventListener('click', showAdminLogin);
+            logoutButton.addEventListener('click', handleAdminLogout);
+            document.getElementById('cancel-delete').addEventListener('click', () => hideModal(deleteModal));
+            document.getElementById('confirm-delete').addEventListener('click', confirmDelete);
+            document.getElementById('cancel-admin').addEventListener('click', () => hideModal(adminModal));
+            document.getElementById('confirm-admin').addEventListener('click', handleAdminLogin);
+            closeFullscreen.addEventListener('click', () => hideModal(fullscreenModal));
+            
+            // 点击模态框背景关闭
+            fullscreenModal.addEventListener('click', (e) => {
+                if (e.target === fullscreenModal) {
+                    hideModal(fullscreenModal);
+                }
+            });
+            
+            // 按ESC键关闭全屏模态框
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && fullscreenModal.style.display === 'flex') {
+                    hideModal(fullscreenModal);
+                }
+            });
+        });
+
+        // 渲染图片画廊
+        function renderGallery() {
+            if (images.length === 0) {
+                imageGallery.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-images"></i>
+                        <p>还没有图片，上传第一张图片吧！</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            imageGallery.innerHTML = '';
+            images.forEach(image => {
+                const imageCard = document.createElement('div');
+                imageCard.className = 'image-card';
+                imageCard.innerHTML = `
+                    <div class="image-container" data-id="${image.id}">
+                        <img src="${image.url}" alt="${image.author}的图片">
+                    </div>
+                    <div class="image-info">
+                        <div class="image-author">${image.author}</div>
+                        <div class="image-date">${formatDate(image.timestamp)}</div>
+                    </div>
+                    <div class="image-actions">
+                        <button class="btn btn-danger delete-btn" data-id="${image.id}">
+                            <i class="fas fa-trash"></i> 删除
+                        </button>
+                        <div class="interaction-buttons">
+                            <button class="interaction-btn like-btn ${isLiked(image.id) ? 'liked' : ''}" data-id="${image.id}">
+                                <i class="fas fa-heart"></i> <span class="like-count">${image.likes || 0}</span>
+                            </button>
+                            <button class="interaction-btn comment-btn" data-id="${image.id}">
+                                <i class="fas fa-comment"></i> <span class="comment-count">${image.comments ? image.comments.length : 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="comments-section" id="comments-${image.id}">
+                        ${renderComments(image.comments)}
+                        <div class="comment-input">
+                            <input type="text" placeholder="添加评论..." class="comment-text" data-id="${image.id}">
+                            <button class="btn btn-primary comment-submit" data-id="${image.id}">发送</button>
+                        </div>
+                    </div>
+                `;
+                imageGallery.appendChild(imageCard);
+            });
+            
+            // 添加删除按钮事件
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.closest('.delete-btn').dataset.id;
+                    showDeleteModal(id);
+                });
+            });
+            
+            // 添加图片点击事件（全屏查看）
+            document.querySelectorAll('.image-container').forEach(container => {
+                container.addEventListener('click', (e) => {
+                    const id = container.dataset.id;
+                    const image = images.find(img => img.id === id);
+                    if (image) {
+                        showFullscreenImage(image);
+                    }
+                });
+            });
+            
+            // 添加点赞按钮事件
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.closest('.like-btn').dataset.id;
+                    handleLike(id);
+                });
+            });
+            
+            // 添加评论按钮事件
+            document.querySelectorAll('.comment-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.closest('.comment-btn').dataset.id;
+                    toggleComments(id);
+                });
+            });
+            
+            // 添加评论提交事件
+            document.querySelectorAll('.comment-submit').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.closest('.comment-submit').dataset.id;
+                    const commentInput = document.querySelector(`.comment-text[data-id="${id}"]`);
+                    addComment(id, commentInput.value);
+                    commentInput.value = '';
+                });
+            });
+        }
+
+        // 渲染评论
+        function renderComments(comments) {
+            if (!comments || comments.length === 0) {
+                return '<p>暂无评论</p>';
+            }
+            
+            return comments.map(comment => `
+                <div class="comment">
+                    <div class="comment-author">${comment.author}:</div>
+                    <div class="comment-text">${comment.text}</div>
+                </div>
+            `).join('');
+        }
+
+        // 检查是否已点赞
+        function isLiked(imageId) {
+            const likedImages = JSON.parse(localStorage.getItem('likedImages')) || {};
+            return likedImages[imageId] === true;
+        }
+
+        // 处理点赞
+        function handleLike(imageId) {
+            const imageIndex = images.findIndex(img => img.id === imageId);
+            if (imageIndex === -1) return;
+            
+            const likedImages = JSON.parse(localStorage.getItem('likedImages')) || {};
+            
+            if (likedImages[imageId]) {
+                // 取消点赞
+                images[imageIndex].likes = (images[imageIndex].likes || 1) - 1;
+                likedImages[imageId] = false;
+            } else {
+                // 点赞
+                images[imageIndex].likes = (images[imageIndex].likes || 0) + 1;
+                likedImages[imageId] = true;
+            }
+            
+            localStorage.setItem('galleryImages', JSON.stringify(images));
+            localStorage.setItem('likedImages', JSON.stringify(likedImages));
+            
+            renderGallery();
+        }
+
+        // 切换评论显示
+        function toggleComments(imageId) {
+            const commentsSection = document.getElementById(`comments-${imageId}`);
+            commentsSection.classList.toggle('expanded');
+        }
+
+        // 添加评论
+        function addComment(imageId, text) {
+            if (!text.trim()) return;
+            
+            const imageIndex = images.findIndex(img => img.id === imageId);
+            if (imageIndex === -1) return;
+            
+            const author = userNameInput.value.trim() || '匿名用户';
+            
+            if (!images[imageIndex].comments) {
+                images[imageIndex].comments = [];
+            }
+            
+            images[imageIndex].comments.push({
+                author: author,
+                text: text,
+                timestamp: new Date()
+            });
+            
+            localStorage.setItem('galleryImages', JSON.stringify(images));
+            renderGallery();
+            
+            // 展开评论区域
+            const commentsSection = document.getElementById(`comments-${imageId}`);
+            commentsSection.classList.add('expanded');
+            
+            showNotification('评论已添加');
+        }
+
+        // 显示全屏图片
+        function showFullscreenImage(image) {
+            fullscreenImage.src = image.url;
+            fullscreenCaption.textContent = `由 ${image.author} 上传于 ${formatDate(image.timestamp)}`;
+            showModal(fullscreenModal);
+        }
+
+        // 处理图片上传
+        function handleImageUpload() {
+            const userName = userNameInput.value.trim();
+            const file = imageUploadInput.files[0];
+            
+            if (!userName) {
+                showNotification('请输入您的名字', 'error');
+                return;
+            }
+            
+            if (!file) {
+                showNotification('请选择要上传的图片', 'error');
+                return;
+            }
+            
+            // 模拟文件上传过程
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const newImage = {
+                    id: Date.now().toString(),
+                    author: userName,
+                    timestamp: new Date(),
+                    url: e.target.result,
+                    likes: 0,
+                    comments: []
+                };
+                
+                images.push(newImage);
+                localStorage.setItem('galleryImages', JSON.stringify(images));
+                
+                renderGallery();
+                showNotification('图片上传成功！');
+                
+                // 更新当前用户
+                currentUser = userName;
+                currentUserSpan.textContent = currentUser;
+                
+                // 重置表单
+                userNameInput.value = '';
+                imageUploadInput.value = '';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 显示删除确认模态框
+        function showDeleteModal(id) {
+            currentDeleteId = id;
+            showModal(deleteModal);
+        }
+
+        // 确认删除
+        function confirmDelete() {
+            if (!currentDeleteId) return;
+            
+            const imageIndex = images.findIndex(img => img.id === currentDeleteId);
+            if (imageIndex === -1) return;
+            
+            // 检查权限：管理员或上传者本人可以删除
+            const image = images[imageIndex];
+            if (!isAdmin && currentUser !== image.author) {
+                showNotification('您只能删除自己上传的图片', 'error');
+                hideModal(deleteModal);
+                return;
+            }
+            
+            images.splice(imageIndex, 1);
+            localStorage.setItem('galleryImages', JSON.stringify(images));
+            
+            renderGallery();
+            showNotification('图片已删除');
+            hideModal(deleteModal);
+            currentDeleteId = null;
+        }
+
+        // 显示管理员登录模态框
+        function showAdminLogin() {
+            showModal(adminModal);
+        }
+
+        // 处理管理员登录
+        function handleAdminLogin() {
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            // 简单模拟管理员登录（实际应用中应在后端验证）
+            if (username === 'admin' && password === 'admin123') {
+                isAdmin = true;
+                currentUser = '管理员';
+                updateUserInterface();
+                hideModal(adminModal);
+                showNotification('管理员登录成功');
+            } else {
+                showNotification('用户名或密码错误', 'error');
+            }
+        }
+
+        // 处理管理员退出
+        function handleAdminLogout() {
+            isAdmin = false;
+            currentUser = '游客';
+            updateUserInterface();
+            showNotification('已退出管理员模式');
+        }
+
+        // 更新用户界面状态
+        function updateUserInterface() {
+            currentUserSpan.textContent = currentUser;
+            
+            if (isAdmin) {
+                loginButton.style.display = 'none';
+                logoutButton.style.display = 'inline-block';
+            } else {
+                loginButton.style.display = 'inline-block';
+                logoutButton.style.display = 'none';
+            }
+        }
+
+        // 显示模态框
+        function showModal(modal) {
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // 防止背景滚动
+        }
+
+        // 隐藏模态框
+        function hideModal(modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto'; // 恢复背景滚动
+        }
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notification-text');
+            
+            text.textContent = message;
+            
+            if (type === 'error') {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 格式化日期
+        function formatDate(date) {
+            return new Date(date).toLocaleString('zh-CN');
+        }
+    </script>
+</body>
+</html>
